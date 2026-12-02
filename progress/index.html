@@ -5,17 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#1e5631">
 <title>Greenline Site Progress</title>
-<style>html,body{margin:0;height:100%;background:#f4f5f7}iframe{border:0;width:100%;height:100%;display:block}</style>
+<style>
+html,body{margin:0;height:100%;background:#f4f5f7}iframe{border:0;width:100%;height:100%;display:block}
+/* Shown at once while Google starts the app (a few seconds), so the screen is never blank. */
+#wait{position:fixed;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+  background:#1e5631;color:#fff;font:600 17px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;transition:opacity .3s}
+#wait.done{opacity:0;pointer-events:none}
+#wait i{width:44px;height:44px;border-radius:50%;border:4px solid #ffffff40;border-top-color:#9ccc65;animation:spin .9s linear infinite}
+#wait small{font-weight:400;opacity:.75;font-size:13px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 <!-- credentialless: the app loads without the visitor's Google sign-in, so several Google accounts in one browser cannot break it. -->
+<div id="wait" role="status"><i></i>Greenline Site Progress<small>Opening…</small></div>
 <iframe id="app" credentialless title="Greenline Site Progress" src="https://script.google.com/macros/s/AKfycbxkEyW9o6nJKMibODvse0yFb0q9-h7FotamltnM2C9xbTQz8ZRbi2_nwi6s18MmkVWL/exec"></iframe>
 <script>
 // Keeps the app's 30-day sign-in on this site, because the frame's own storage is cleared on every visit.
 var KEY = 'gsp_token';
+function ready() { var w = document.getElementById('wait'); if (!w) return; w.className = 'done'; setTimeout(function () { w.remove(); }, 400); }
+setTimeout(function () { if (document.getElementById('wait')) ready(); }, 20000); // never block longer than 20 s
 window.addEventListener('message', function (e) {
   if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
   if (e.data.gsp === 'ready') {
+    ready();
     var t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (x) {}
     e.source.postMessage({ gsp: 'hello', token: t }, e.origin);
   }
