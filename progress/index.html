@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1e5631">
+<title>Greenline Site Progress</title>
+<style>html,body{margin:0;height:100%;background:#f4f5f7}iframe{border:0;width:100%;height:100%;display:block}</style>
+</head>
+<body>
+<!-- credentialless: the app loads without the visitor's Google sign-in, so several Google accounts in one browser cannot break it. -->
+<iframe id="app" credentialless title="Greenline Site Progress" src="https://script.google.com/macros/s/AKfycbxkEyW9o6nJKMibODvse0yFb0q9-h7FotamltnM2C9xbTQz8ZRbi2_nwi6s18MmkVWL/exec"></iframe>
+<script>
+// Keeps the app's 30-day sign-in on this site, because the frame's own storage is cleared on every visit.
+var KEY = 'gsp_token';
+window.addEventListener('message', function (e) {
+  if (!/^https:\/\/[a-z0-9-]+\.googleusercontent\.com$/.test(e.origin) || !e.data) return;
+  if (e.data.gsp === 'ready') {
+    var t = ''; try { t = localStorage.getItem(KEY) || ''; } catch (x) {}
+    e.source.postMessage({ gsp: 'hello', token: t }, e.origin);
+  }
+  if (e.data.gsp === 'token') {
+    try { e.data.token ? localStorage.setItem(KEY, String(e.data.token)) : localStorage.removeItem(KEY); } catch (x) {}
+  }
+});
+</script>
+</body>
+</html>
